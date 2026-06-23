@@ -1,0 +1,229 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  regular
+  wholesale
+}
+
+enum ApprovalStatus {
+  pending
+  approved
+  rejected
+}
+
+enum OtpPurpose {
+  register
+  login
+  reset_password
+  verify_phone
+}
+
+enum DiscountType {
+  percent
+  fixed
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  preparing
+  ready
+  delivered
+  cancelled
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ReviewStatus {
+  pending
+  published
+  hidden
+}
+
+model User {
+  id                     String          @id @default(uuid())
+  accountType            AccountType     @default(regular)
+  role                   UserRole        @default(CUSTOMER)
+  adminActive            Boolean         @default(true)
+  firstName              String
+  lastName               String
+  phone                  String          @unique
+  email                  String?
+  passwordHash           String
+  phoneVerified          Boolean         @default(false)
+  registeredAt           DateTime        @default(now())
+  businessName           String?
+  businessType           String?
+  city                   String?
+  businessAddress        String?
+  cooperationDescription String?
+  approvalStatus         ApprovalStatus  @default(approved)
+  orders                 Order[]
+  reviews                ProductReview[]
+  reviewReplies          ReviewReply[]
+  userDiscounts          UserDiscount[]
+  otpCodes               OtpCode[]
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+}
+
+model OtpCode {
+  id          String     @id @default(uuid())
+  userId      String?
+  user        User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone       String
+  purpose     OtpPurpose
+  codeHash    String
+  attempts    Int        @default(0)
+  maxAttempts Int        @default(5)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime   @default(now())
+
+  @@index([phone, purpose])
+}
+
+model Product {
+  id               String          @id @default(uuid())
+  slug             String          @unique
+  name             String
+  description      String?
+  shortDescription String?
+  price            Int
+  category         String
+  imageUrl         String?
+  galleryUrls      String[]        @default([])
+  ingredients      String[]        @default([])
+  isFeatured       Boolean         @default(false)
+  isAvailable      Boolean         @default(true)
+  stockQuantity    Int             @default(0)
+  minOrderQuantity Int             @default(1)
+  unitsPerBox      String?
+  weightLabel      String?
+  serves           String?
+  preparationTime  String?
+  orderItems       OrderItem[]
+  reviews          ProductReview[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model DiscountCode {
+  id             String               @id @default(uuid())
+  code           String               @unique
+  label          String
+  type           DiscountType
+  value          Int
+  accountType    AccountType?
+  active         Boolean              @default(true)
+  startsAt       DateTime?
+  expiresAt      DateTime?
+  maxRedemptions Int?
+  perUserLimit   Int?
+  redemptions    DiscountRedemption[]
+  userDiscounts  UserDiscount[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+}
+
+model UserDiscount {
+  id             String       @id @default(uuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  discountCodeId String
+  discountCode   DiscountCode @relation(fields: [discountCodeId], references: [id], onDelete: Cascade)
+  assignedAt     DateTime     @default(now())
+
+  @@unique([userId, discountCodeId])
+}
+
+model Order {
+  id               String               @id @default(uuid())
+  orderNumber      String               @unique
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerName     String
+  customerEmail    String?
+  customerPhone    String
+  deliveryAddress  String
+  deliveryDate     DateTime?
+  deliveryTimeSlot String?
+  notes            String?
+  subtotalAmount   Int
+  discountCode     String?
+  discountAmount   Int                  @default(0)
+  totalAmount      Int
+  status           OrderStatus          @default(pending)
+  items            OrderItem[]
+  redemptions      DiscountRedemption[]
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName String
+  quantity    Int
+  price       Int
+  lineTotal   Int
+}
+
+model DiscountRedemption {
+  id             String       @id @default(uuid())
+  discountCodeId String
+  discountCode   DiscountCode @relation(fields: [discountCodeId], references: [id], onDelete: Cascade)
+  userId         String
+  orderId        String
+  order          Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount         Int
+  redeemedAt     DateTime     @default(now())
+
+  @@index([userId, discountCodeId])
+}
+
+model ProductReview {
+  id        String        @id @default(uuid())
+  productId String
+  product   Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  title     String?
+  body      String
+  status    ReviewStatus  @default(pending)
+  replies   ReviewReply[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([productId, status])
+  @@index([userId])
+}
+
+model ReviewReply {
+  id        String        @id @default(uuid())
+  reviewId  String
+  review    ProductReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  adminId   String
+  admin     User          @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([reviewId])
+  @@index([adminId])
+}

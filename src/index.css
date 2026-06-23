@@ -1,0 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Lalezar&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 35 40% 97%;
+    --foreground: 20 15% 8%;
+    --card: 35 30% 98%;
+    --card-foreground: 20 15% 8%;
+    --popover: 35 30% 98%;
+    --popover-foreground: 20 15% 8%;
+    --primary: 22 90% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 95% 55%;
+    --secondary-foreground: 20 15% 8%;
+    --muted: 35 20% 93%;
+    --muted-foreground: 20 10% 45%;
+    --accent: 340 80% 58%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 35 20% 88%;
+    --input: 35 20% 88%;
+    --ring: 22 90% 52%;
+    --chart-1: 22 90% 52%;
+    --chart-2: 45 95% 55%;
+    --chart-3: 340 80% 58%;
+    --chart-4: 160 60% 45%;
+    --chart-5: 260 70% 60%;
+    --radius: 1rem;
+    --font-heading: 'Vazirmatn', system-ui, sans-serif;
+    --font-body: 'Vazirmatn', system-ui, sans-serif;
+    --font-display: 'Lalezar', 'Vazirmatn', system-ui, sans-serif;
+    --font-mono: ui-monospace, monospace;
+    --sidebar-background: 35 40% 97%;
+    --sidebar-foreground: 20 15% 8%;
+    --sidebar-primary: 22 90% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 35 20% 93%;
+    --sidebar-accent-foreground: 20 15% 8%;
+    --sidebar-border: 35 20% 88%;
+    --sidebar-ring: 22 90% 52%;
+  }
+
+  .dark {
+    --background: 20 15% 6%;
+    --foreground: 35 30% 94%;
+    --card: 20 15% 9%;
+    --card-foreground: 35 30% 94%;
+    --popover: 20 15% 9%;
+    --popover-foreground: 35 30% 94%;
+    --primary: 22 90% 56%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 95% 55%;
+    --secondary-foreground: 20 15% 8%;
+    --muted: 20 15% 14%;
+    --muted-foreground: 35 15% 55%;
+    --accent: 340 80% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62.8% 40%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 20 15% 18%;
+    --input: 20 15% 18%;
+    --ring: 22 90% 56%;
+    --sidebar-background: 20 15% 6%;
+    --sidebar-foreground: 35 30% 94%;
+    --sidebar-primary: 22 90% 56%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 20 15% 14%;
+    --sidebar-accent-foreground: 35 30% 94%;
+    --sidebar-border: 20 15% 18%;
+    --sidebar-ring: 22 90% 56%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+    direction: rtl;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .blob {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  }
+
+  .animate-slow-rise {
+    animation: slow-rise 4s ease-in-out forwards;
+  }
+
+  @keyframes slow-rise {
+    from {
+      transform: translateY(10px);
+    }
+    to {
+      transform: translateY(-10px);
+    }
+  }
+}

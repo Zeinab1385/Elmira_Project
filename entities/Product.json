@@ -1,0 +1,74 @@
+{
+  "name": "Product",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Product name"
+    },
+    "description": {
+      "type": "string",
+      "description": "Rich description of the product"
+    },
+    "short_description": {
+      "type": "string",
+      "description": "Brief tagline for cards"
+    },
+    "price": {
+      "type": "number",
+      "description": "Price in USD"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "cakes",
+        "pastries",
+        "cookies",
+        "special_occasion",
+        "traditional"
+      ],
+      "description": "Product category"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Main product image"
+    },
+    "gallery_urls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Additional gallery images"
+    },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Key ingredients"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this is a featured product"
+    },
+    "is_available": {
+      "type": "boolean",
+      "default": true,
+      "description": "Product availability"
+    },
+    "serves": {
+      "type": "string",
+      "description": "Number of servings"
+    },
+    "preparation_time": {
+      "type": "string",
+      "description": "Preparation time estimate"
+    }
+  },
+  "required": [
+    "name",
+    "price",
+    "category"
+  ]
+}
